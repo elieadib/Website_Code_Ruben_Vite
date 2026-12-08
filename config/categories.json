@@ -1,0 +1,14 @@
+[
+  {
+    "id": "rubens-journey",
+    "name": "Ruben's Journey",
+    "slug": "rubens-journey",
+    "folderName": "rubens-journey",
+    "description": "Cherished monthly milestones, laughter, and precious memories as Ruben grows.",
+    "type": "mixed",
+    "icon": "Heart",
+    "accentColor": "#0ea5e9",
+    "themeClass": "from-sky-500/10 via-cyan-500/5 to-amber-500/10",
+    "badgeColor": "bg-sky-50 text-sky-700 border-sky-200"
+  }
+]
