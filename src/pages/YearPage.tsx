@@ -304,7 +304,7 @@ function YearPageContent() {
   return (
     <div className="relative min-h-dvh bg-[#f6f7f8] dark:bg-[#09090b] text-[#111317] dark:text-[#fafaf9] flex flex-col justify-between select-none transition-[background-color,color] duration-200">
       {/* Single-Line Editorial Sticky Navigation */}
-      <header className="sticky top-0 z-30 px-5 sm:px-10 py-3.5 backdrop-blur-xl bg-[#f6f7f8]/95 dark:bg-[#09090b]/95 border-b border-zinc-900/10 dark:border-white/10 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 px-5 sm:px-10 py-3.5 backdrop-blur-xl bg-[#f6f7f8]/95 dark:bg-[#09090b]/95 border-b border-zinc-900/10 dark:border-white/10 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <Link
             to="/"
