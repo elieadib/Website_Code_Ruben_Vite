@@ -4,12 +4,10 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { EventFolder, MediaItem } from "@/lib/types";
 import {
   ArrowLeft,
-  Calendar,
   Film,
   Play,
   Search,
   X,
-  Maximize2,
   Shuffle,
   RotateCw,
 } from "lucide-react";
@@ -144,125 +142,118 @@ function VideoItemCard({
       }}
       style={{
         contentVisibility: "auto",
-        containIntrinsicSize: "280px 160px",
+        containIntrinsicSize: "280px 210px",
       }}
-      className="scroll-reveal-card card-hover-glow group relative aspect-video rounded-2xl bg-slate-950 border border-slate-200/80 dark:border-white/15 overflow-hidden shadow-sm dark:shadow-black/40 hover:-translate-y-1.5 hover:scale-[1.015] cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-joy-400"
+      className="scroll-reveal-card group flex flex-col cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-2xl"
     >
-      {/* Base Video 8s Thumbnail (clean single <img> without duplicate GPU blur) */}
-      <div className="w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 group-hover:scale-105 transition-transform duration-500 ease-out">
-        {staticThumb ? (
-          <img
-            src={staticThumb}
-            alt={item.title}
-            loading="lazy"
-            decoding="async"
-            style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
-            onLoad={(e) => {
-              if (e.currentTarget.naturalHeight > e.currentTarget.naturalWidth) {
-                setIsPortrait(true);
+      {/* Unobstructed 16:9 Video Frame — Same outline & hover glow as Photo Albums */}
+      <div className="card-hover-glow relative aspect-[16/9] w-full rounded-2xl bg-zinc-900 border border-zinc-900/10 dark:border-white/10 overflow-hidden flex items-center justify-center">
+        <div className="w-full h-full flex items-center justify-center overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
+          {staticThumb ? (
+            <img
+              src={staticThumb}
+              alt={item.title}
+              loading="lazy"
+              decoding="async"
+              style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
+              onLoad={(e) => {
+                if (e.currentTarget.naturalHeight > e.currentTarget.naturalWidth) {
+                  setIsPortrait(true);
+                }
+              }}
+              className={
+                isPortrait
+                  ? "max-w-full max-h-full object-contain relative z-[1]"
+                  : "w-full h-full object-cover object-[50%_20%]"
               }
-            }}
-            className={
-              isPortrait
-                ? "max-w-full max-h-full object-contain relative z-[1]"
-                : "w-full h-full object-cover"
-            }
-            onError={(e) => {
-              const img = e.target as HTMLImageElement;
-              if (gifThumb && img.src !== gifThumb) {
-                img.src = gifThumb;
-              } else {
-                img.style.opacity = "0";
-              }
-            }}
-          />
-        ) : (
-          <Film className="w-8 h-8 text-slate-600 opacity-50" />
-        )}
-      </div>
-
-      {/* Hardware-Decoded 4s Muted MP4 Hover Preview (or GIF fallback) */}
-      {isHovered && previewVideoSrc ? (
-        <video
-          src={previewVideoSrc}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          onCanPlay={() => setPreviewReady(true)}
-          style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
-          className={`absolute inset-0 w-full h-full ${
-            isPortrait ? "object-contain" : "object-cover"
-          } pointer-events-none transition-opacity duration-200 z-[2] ${
-            previewReady ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      ) : isHovered && gifThumb ? (
-        <img
-          src={gifThumb}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
-          onLoad={() => setGifLoaded(true)}
-          className={`absolute inset-0 w-full h-full ${
-            isPortrait ? "object-contain" : "object-cover"
-          } pointer-events-none transition-opacity duration-200 z-[2] ${
-            gifLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      ) : null}
-
-      {/* Quick Rotate Button */}
-      <div className="absolute top-2.5 left-2.5 z-20 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
-        <button
-          type="button"
-          onClick={handleQuickRotate}
-          className="w-7 h-7 rounded-full bg-black/65 hover:bg-black/90 text-white hover:text-joy-300 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95"
-          title="Rotate 90° clockwise"
-          aria-label={`Rotate ${item.title} 90 degrees`}
-        >
-          <RotateCw className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      {/* Subtle Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25 pointer-events-none z-[3]" />
-
-      {/* Center Play Button Icon */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[4]">
-        <div
-          className={`w-11 h-11 rounded-full bg-joy-500/90 text-white flex items-center justify-center shadow-lg shadow-joy-500/40 transition-all duration-200 ${
-            isHovered && (previewReady || gifLoaded)
-              ? "scale-75 opacity-0"
-              : isHovered
-              ? "scale-110 opacity-100"
-              : "scale-90 opacity-75"
-          }`}
-        >
-          <Play className="w-4 h-4 fill-current ml-0.5" />
-        </div>
-      </div>
-
-      {/* Video Title & Capture Metadata Bottom Info */}
-      <div className="absolute bottom-0 inset-x-0 p-2.5 z-10 pointer-events-none flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-white truncate drop-shadow-md">
-            {item.title}
-          </p>
-          {(item.date || item.sizeBytes) && (
-            <p className="text-[10px] text-white/80 truncate drop-shadow-sm flex items-center gap-1 mt-0.5">
-              {item.date && <span className="truncate">{item.date}</span>}
-              {item.date && item.sizeBytes ? <span>•</span> : null}
-              {item.sizeBytes ? <span className="shrink-0">{formatMediaFileSize(item.sizeBytes)}</span> : null}
-            </p>
+              onError={(e) => {
+                const img = e.target as HTMLImageElement;
+                if (gifThumb && img.src !== gifThumb) {
+                  img.src = gifThumb;
+                } else {
+                  img.style.opacity = "0";
+                }
+              }}
+            />
+          ) : (
+            <Film className="w-8 h-8 text-zinc-600 opacity-50" />
           )}
         </div>
 
-        <div className="w-6 h-6 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Maximize2 className="w-3 h-3" />
+        {/* Hardware-Decoded 4s Muted MP4 Hover Preview */}
+        {isHovered && previewVideoSrc ? (
+          <video
+            src={previewVideoSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            onCanPlay={() => setPreviewReady(true)}
+            style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
+            className={`absolute inset-0 w-full h-full ${
+              isPortrait ? "object-contain" : "object-cover object-[50%_20%]"
+            } pointer-events-none transition-opacity duration-200 z-[2] ${
+              previewReady ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ) : isHovered && gifThumb ? (
+          <img
+            src={gifThumb}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
+            onLoad={() => setGifLoaded(true)}
+            className={`absolute inset-0 w-full h-full ${
+              isPortrait ? "object-contain" : "object-cover object-[50%_20%]"
+            } pointer-events-none transition-opacity duration-200 z-[2] ${
+              gifLoaded ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ) : null}
+
+        {/* Quick Rotate Action (Hover / Focus Only) */}
+        <div className="absolute top-2.5 left-2.5 z-20 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+          <button
+            type="button"
+            onClick={handleQuickRotate}
+            className="w-7 h-7 rounded-full bg-black/65 hover:bg-black/90 text-white hover:text-amber-300 backdrop-blur-md border border-white/20 flex items-center justify-center transition-colors duration-150"
+            title="Rotate 90° clockwise"
+            aria-label={`Rotate ${item.title} 90 degrees`}
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+          </button>
         </div>
+
+        {/* Minimal Center Play Indicator */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[4]">
+          <div
+            className={`w-11 h-11 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center transition-[transform,opacity] duration-200 ${
+              isHovered && (previewReady || gifLoaded)
+                ? "scale-75 opacity-0"
+                : isHovered
+                ? "scale-105 opacity-100"
+                : "scale-95 opacity-85"
+            }`}
+          >
+            <Play className="w-4 h-4 fill-current ml-0.5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Editorial Caption Below the Frame */}
+      <div className="pt-2.5 px-0.5 min-w-0">
+        <p className="text-[14px] font-medium text-[#111317] dark:text-[#fafaf9] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-150 truncate">
+          {item.title}
+        </p>
+        {(item.date || item.sizeBytes) && (
+          <p className="text-[13px] text-[#525866] dark:text-[#a8a29e] truncate tabular-nums mt-0.5">
+            {item.date && <span>{item.date}</span>}
+            {item.date && item.sizeBytes ? <span> · </span> : null}
+            {item.sizeBytes ? <span>{formatMediaFileSize(item.sizeBytes)}</span> : null}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -325,54 +316,60 @@ export default function FolderVideosView({
   }, [orderedVideos, videoSearch]);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Top Breadcrumb & Folder Header Card */}
-      <div className="relative z-20 bg-white dark:bg-slate-900/80 dark:backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-white/10 p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col gap-4">
-          {/* Back Button & Folder Title (Full-Width 1-Line Row Above Options Menu) */}
+    <div className="space-y-8 animate-in fade-in">
+      {/* Editorial Video Album Header */}
+      <div className="relative z-20 pb-6 border-b border-zinc-900/10 dark:border-white/10">
+        <div className="flex flex-col gap-5">
+          {/* Back Link & Full-Width 1-Line Title Above Options */}
           <div className="w-full min-w-0">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-joy-600 dark:hover:text-joy-400 transition-colors mb-2 group whitespace-nowrap"
+              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#525866] dark:text-[#a8a29e] hover:text-[#111317] dark:hover:text-[#fafaf9] transition-colors duration-150 mb-3 group whitespace-nowrap cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4 shrink-0 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5" />
               <span>{backButtonLabel || `Back to ${categoryName}`}</span>
             </button>
 
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+            <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-4 gap-y-1 min-w-0">
+              <h1 className="font-display text-[28px] sm:text-[36px] font-semibold text-[#111317] dark:text-[#fafaf9] tracking-[-0.03em] leading-[1.1] truncate">
                 {event.title}
               </h1>
 
-              {event.formattedDate && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-xs font-bold whitespace-nowrap shrink-0">
-                  <Calendar className="w-3.5 h-3.5 shrink-0" />
-                  <span>{event.formattedDate}</span>
+              <p className="text-[13px] text-[#525866] dark:text-[#a8a29e] tabular-nums whitespace-nowrap shrink-0">
+                {event.formattedDate && (
+                  <>
+                    <span>{event.formattedDate}</span>
+                    <span> · </span>
+                  </>
+                )}
+                <span>
+                  {videos.length.toLocaleString()} {videos.length === 1 ? "video" : "videos"}
                 </span>
-              )}
+              </p>
             </div>
           </div>
 
-          {/* Action Area: Filter, Sort, Shuffle & Video Count */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-200/70 dark:border-white/10">
+          {/* Options Row */}
+          <div className="flex flex-wrap items-center gap-2.5">
             {videos.length > 6 && (
-              <div className="relative flex items-center w-36 sm:w-48">
+              <div className="relative flex items-center w-44 sm:w-52">
                 <input
                   type="text"
                   placeholder="Filter videos..."
                   value={videoSearch}
                   onChange={(e) => setVideoSearch(e.target.value)}
-                  className="w-full pl-7 pr-6 py-1.5 rounded-full text-xs bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-joy-400 outline-none transition-all"
+                  className="w-full pl-8 pr-7 py-2 min-h-[38px] rounded-full text-[13px] bg-white dark:bg-white/[0.06] border border-zinc-900/15 dark:border-white/15 text-[#111317] dark:text-[#fafaf9] placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-amber-500 dark:focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 outline-none transition-[border-color,box-shadow] duration-150"
                 />
-                <Search className="w-3 h-3 text-slate-400 absolute left-2.5 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#525866] dark:text-[#a8a29e] absolute left-3 pointer-events-none" />
                 {videoSearch && (
                   <button
                     type="button"
                     onClick={() => setVideoSearch("")}
-                    className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                    aria-label="Clear filter"
+                    className="absolute right-2.5 text-[#525866] hover:text-[#111317] dark:text-[#a8a29e] dark:hover:text-white cursor-pointer"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -385,25 +382,21 @@ export default function FolderVideosView({
                 <button
                   type="button"
                   onClick={handleReshuffle}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-white/15 shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full bg-white dark:bg-white/[0.06] hover:bg-zinc-50 dark:hover:bg-white/15 text-[#111317] dark:text-[#fafaf9] text-[13px] font-medium border border-zinc-900/15 dark:border-white/15 transition-[background-color,border-color] duration-150 cursor-pointer"
                   title="Shuffle video order"
                 >
-                  <Shuffle className="w-3.5 h-3.5 text-joy-500 dark:text-joy-400" />
+                  <Shuffle className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                   <span className="hidden sm:inline">Shuffle</span>
                 </button>
               </>
             )}
-
-            <span className="text-xs font-semibold px-3 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15">
-              {videos.length} {videos.length === 1 ? "Video" : "Videos"}
-            </span>
           </div>
         </div>
       </div>
 
       {/* Videos Thumbnail Grid */}
       {filteredVideos.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-9">
           {filteredVideos.map((item, index) => (
             <VideoItemCard
               key={item.id}
@@ -413,12 +406,12 @@ export default function FolderVideosView({
           ))}
         </div>
       ) : (
-        <div className="p-12 text-center bg-white dark:bg-slate-900/80 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm max-w-md mx-auto my-8">
-          <Film className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-          <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white">
+        <div className="p-12 text-center bg-white dark:bg-[#121216] rounded-3xl border border-zinc-900/10 dark:border-white/10 max-w-md mx-auto my-8">
+          <Film className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" />
+          <h3 className="font-display font-semibold text-[22px] text-[#111317] dark:text-[#fafaf9]">
             No matching videos
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-[15px] text-[#525866] dark:text-[#a8a29e] mt-1.5">
             {videoSearch
               ? `No videos matched "${videoSearch}".`
               : "This collection currently has no videos."}
@@ -427,9 +420,9 @@ export default function FolderVideosView({
             <button
               type="button"
               onClick={() => setVideoSearch("")}
-              className="mt-4 px-4 py-1.5 rounded-full bg-joy-500 text-white text-xs font-bold shadow-md hover:bg-joy-600 transition-all"
+              className="mt-5 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[13px] font-semibold transition-colors duration-150 cursor-pointer"
             >
-              Clear Filter
+              Clear filter
             </button>
           )}
         </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { EventFolder } from "@/lib/types";
-import { Calendar, Film, ArrowRight, Play, FolderOpen } from "lucide-react";
+import { Film, ArrowRight, Play, FolderOpen } from "lucide-react";
 import AlbumSortControls, { useAlbumSort } from "@/components/AlbumSortControls";
 import { getAlbumTotalBytes, formatMediaFileSize } from "@/components/MediaSortMenu";
 import { isVideoAssetUrl, resolveCardThumbSrc } from "@/lib/media-display";
@@ -54,23 +54,23 @@ function VideoFolderCard({
       onMouseLeave={() => {
         setIsHovered(false);
         setPreviewReady(false);
+        setGifLoaded(false);
       }}
       style={{
         contentVisibility: "auto",
-        containIntrinsicSize: "320px 230px",
+        containIntrinsicSize: "320px 260px",
       }}
-      className="scroll-reveal-card card-hover-glow group relative bg-white dark:bg-slate-900/95 rounded-2xl border border-slate-200/90 dark:border-white/15 overflow-hidden shadow-sm dark:shadow-black/40 hover:-translate-y-1.5 hover:scale-[1.015] cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-joy-400"
+      className="scroll-reveal-card group relative flex flex-col cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-2xl"
     >
-      {/* Media Container: 16:9 aspect ratio standard for video */}
-      <div className="relative aspect-video w-full bg-slate-950 overflow-hidden flex items-center justify-center">
-        {/* Base Static Thumbnail */}
+      {/* Unobstructed 16:9 Video Frame — Same outline & hover glow as Photo Albums */}
+      <div className="card-hover-glow relative aspect-[16/9] w-full rounded-2xl bg-zinc-900 border border-zinc-900/10 dark:border-white/10 overflow-hidden">
         {staticThumb ? (
           <img
             src={staticThumb}
             alt={event.title}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover object-[50%_20%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
             onError={(e) => {
               const img = e.target as HTMLImageElement;
               if (fallbackCover && img.src !== fallbackCover) {
@@ -79,7 +79,9 @@ function VideoFolderCard({
             }}
           />
         ) : (
-          <Film className="w-8 h-8 text-slate-600 opacity-50" />
+          <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600">
+            <Film className="w-8 h-8 opacity-45" />
+          </div>
         )}
 
         {/* Hardware-Decoded 4s Muted MP4 Hover Loop (preferred over GIF) */}
@@ -92,7 +94,7 @@ function VideoFolderCard({
             playsInline
             preload="metadata"
             onCanPlay={() => setPreviewReady(true)}
-            className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-200 z-[2] ${
+            className={`absolute inset-0 w-full h-full object-cover object-[50%_20%] pointer-events-none transition-opacity duration-200 z-[2] ${
               previewReady ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -103,64 +105,58 @@ function VideoFolderCard({
             aria-hidden="true"
             decoding="async"
             onLoad={() => setGifLoaded(true)}
-            className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-200 z-[2] ${
+            className={`absolute inset-0 w-full h-full object-cover object-[50%_20%] pointer-events-none transition-opacity duration-200 z-[2] ${
               gifLoaded ? "opacity-100" : "opacity-0"
             }`}
           />
         ) : null}
 
-        {/* Ambient Dark Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25 pointer-events-none z-[3]" />
-
-        {/* Center Play Button Overlay on Hover */}
+        {/* Minimal Center Play Indicator (fades out once live preview plays) */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[4]">
           <div
-            className={`w-11 h-11 rounded-full bg-joy-500/90 text-white flex items-center justify-center shadow-lg shadow-joy-500/40 transition-all duration-200 ${
+            className={`w-11 h-11 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center transition-[transform,opacity] duration-200 ${
               isHovered && (previewReady || gifLoaded)
                 ? "scale-75 opacity-0"
                 : isHovered
-                ? "scale-110 opacity-100"
-                : "scale-90 opacity-75"
+                ? "scale-105 opacity-100"
+                : "scale-95 opacity-85"
             }`}
           >
             <Play className="w-4 h-4 fill-current ml-0.5" />
           </div>
         </div>
-
-        {/* Date Pill Top-Right */}
-        {event.formattedDate && (
-          <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold shadow-sm">
-            <Calendar className="w-3 h-3 text-amber-300" />
-            <span>{event.formattedDate}</span>
-          </div>
-        )}
-
-        {/* Video Count Badge Bottom-Left */}
-        <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold shadow-md">
-          <Film className="w-3.5 h-3.5 text-joy-300" />
-          <span>
-            {event.videoCount} {event.videoCount === 1 ? "video" : "videos"}
-            {totalSizeLabel ? ` • ${totalSizeLabel}` : ""}
-          </span>
-        </div>
       </div>
 
-      {/* Folder Info Bar (clean human-readable title without raw NAS folder slug) */}
-      <div className="px-3.5 py-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/10">
+      {/* Editorial Caption Block Below the Frame */}
+      <div className="pt-3.5 px-0.5 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display font-bold text-sm text-slate-800 dark:text-white group-hover:text-joy-600 dark:group-hover:text-joy-300 transition-colors truncate">
+          <h3 className="font-display font-semibold text-[18px] leading-[1.2] tracking-[-0.02em] text-[#111317] dark:text-[#fafaf9] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-150 truncate">
             {event.title}
           </h3>
+
           {event.subtitle && (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <p className="text-[13px] text-[#525866] dark:text-[#a8a29e] truncate mt-1">
               {event.subtitle}
             </p>
           )}
+
+          <p className="text-[13px] text-[#525866] dark:text-[#a8a29e] mt-1 tabular-nums truncate">
+            {event.formattedDate && (
+              <>
+                <span>{event.formattedDate}</span>
+                <span> · </span>
+              </>
+            )}
+            <span>
+              {event.videoCount} {event.videoCount === 1 ? "video" : "videos"}
+            </span>
+            {totalSizeLabel && <span> · {totalSizeLabel}</span>}
+          </p>
         </div>
 
-        <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 group-hover:bg-joy-500 group-hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition-all duration-200 shrink-0">
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" />
-        </div>
+        <span className="mt-1 w-8 h-8 rounded-full border border-zinc-900/15 dark:border-white/15 bg-transparent group-hover:bg-amber-500 group-hover:border-amber-500 group-hover:text-zinc-950 text-[#525866] dark:text-[#a8a29e] flex items-center justify-center transition-[background-color,border-color,color] duration-150 shrink-0">
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </span>
       </div>
     </div>
   );
@@ -175,12 +171,12 @@ export default function VideoFolderGrid({
 
   if (events.length === 0) {
     return (
-      <div className="p-12 text-center bg-white dark:bg-slate-900/80 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm max-w-md mx-auto my-8">
-        <FolderOpen className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-        <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white">
+      <div className="p-12 text-center bg-white dark:bg-[#121216] rounded-3xl border border-zinc-900/10 dark:border-white/10 max-w-md mx-auto my-8">
+        <FolderOpen className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" />
+        <h3 className="font-display font-semibold text-[22px] text-[#111317] dark:text-[#fafaf9]">
           No video albums found
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-[15px] text-[#525866] dark:text-[#a8a29e] mt-1.5">
           No video albums matched your criteria.
         </p>
       </div>
@@ -190,13 +186,13 @@ export default function VideoFolderGrid({
   return (
     <div>
       {/* Video Folders Header & Sort/Shuffle Controls */}
-      <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div className="relative z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
-          <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">
+          <h2 className="font-display font-semibold text-[24px] text-[#111317] dark:text-[#fafaf9] tracking-[-0.02em] leading-[1.2]">
             Video Collections
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Hover over any album for a live motion preview • Click to explore videos
+          <p className="text-[13px] text-[#525866] dark:text-[#a8a29e] mt-1">
+            Hover over any album for a live motion preview
           </p>
         </div>
 
@@ -209,7 +205,7 @@ export default function VideoFolderGrid({
       </div>
 
       {/* Responsive Video Folders Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
         {sortedEvents.map((event) => (
           <VideoFolderCard
             key={event.id}
